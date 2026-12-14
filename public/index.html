@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e3b33">
+<meta name="apple-mobile-web-app-title" content="Fix my text">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Fix my text</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1 id="title">Fix my text</h1>
+  <button id="wipe" class="ghost" type="button" aria-label="Wipe everything">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+    <span id="wipeLabel">Wipe</span>
+  </button>
+</header>
+
+<main>
+  <section class="card in">
+    <label for="text" class="sr" id="textLabel">Your text</label>
+    <textarea id="text" rows="6" placeholder="Paste or type your message" autocomplete="off" autocapitalize="sentences" spellcheck="false" maxlength="4000"></textarea>
+    <div class="row">
+      <button id="paste" class="chip" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/></svg>
+        <span id="pasteLabel">Paste</span>
+      </button>
+      <span id="count" class="count" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <button id="go" class="go" type="button" disabled>
+    <span id="goLabel">Correct</span>
+  </button>
+
+  <form id="lock" class="card lock" hidden>
+    <label for="code" id="codeLabel" class="lock-title">Enter your access code</label>
+    <p id="lockHint" class="lock-hint">You only need to do this once on this phone.</p>
+    <input class="sr" type="text" name="username" autocomplete="username" value="Fix my text" tabindex="-1" aria-hidden="true" readonly>
+    <div class="code-row">
+      <input id="code" type="password" name="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="go">
+      <button id="showCode" class="ghost" type="button" aria-pressed="false">Show</button>
+    </div>
+    <p id="codeErr" class="lock-err" aria-live="polite"></p>
+    <button id="unlock" class="go small" type="submit"><span id="unlockLabel">Unlock</span></button>
+  </form>
+
+  <section id="result" class="card out" hidden aria-live="polite">
+    <p id="meta" class="meta"></p>
+    <div id="fixed" class="fixed"></div>
+    <div id="actions" class="row actions">
+      <button id="copy" class="go small" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v12H8zM5 16V4h11"/></svg>
+        <span id="copyLabel">Copy</span>
+      </button>
+      <button id="share" class="ghost" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>
+        <span id="shareLabel">Share</span>
+      </button>
+      <button id="wipe2" class="ghost quiet" type="button" aria-label="Wipe everything">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        <span id="wipe2Label">Wipe</span>
+      </button>
+    </div>
+  </section>
+
+  <p id="note" class="note">Nothing you type is stored.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
