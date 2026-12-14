@@ -160,6 +160,7 @@ mark {
 #privBody h2 { margin: 10px 0 6px; font-size: 16px; color: var(--ink); }
 #privBody ul { margin: 0; padding-left: 20px; }
 #privBody li { margin: 4px 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.refresh { display: flex; margin: 18px auto 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

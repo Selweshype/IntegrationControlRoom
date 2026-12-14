@@ -26,6 +26,15 @@ Only phones that know the access code can use the corrector, so nobody else can 
 - The first time you tap **Correct** on a phone, the page asks for the code. After that the phone stays unlocked (for up to a year).
 - To lock out every phone, change `ACCESS_CODE` and redeploy. Each phone then asks for the new code.
 - If `ACCESS_CODE` is missing or too short, nobody gets in.
+- Wrong codes are limited: 5 tries per 15 minutes from one address, and 20 from all addresses together. Past a limit, unlocking waits 15 minutes. Phones that are already unlocked keep working.
+- The server checks the cookie's age, so a copied cookie stops working after a year.
+
+## Security
+
+- Headers block other sites from loading the page in a frame, force HTTPS, and stop scripts from writing HTML into the page (Trusted Types).
+- Each answer from Mistral is capped at 4096 tokens, which keeps the cost of one call small.
+- The local server only listens on your own computer (set `HOST=0.0.0.0` to try it from a phone on your Wi-Fi).
+- **App vernieuwen / Refresh app** at the bottom reloads the newest version. Home Screen apps have no reload button.
 
 ## Put it online (Vercel, free plan)
 

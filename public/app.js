@@ -18,6 +18,7 @@
     copied: 'Copied',
     share: 'Share',
     note: 'This app saves nothing. Mistral AI corrects your text.',
+    refresh: 'Refresh app',
     privTitle: 'Privacy: what happens to your text',
     priv: [
       ['What happens', [
@@ -51,6 +52,7 @@
     hide: 'Hide',
     lockErr: {
       wrong_code: 'That code is not right. Try again.',
+      too_many: 'Too many wrong tries. Wait 15 minutes, then try again.',
       failed: 'Unlocking did not work. Try again.',
     },
     err: {
@@ -76,6 +78,7 @@
     copied: 'Gekopieerd',
     share: 'Delen',
     note: 'Deze app bewaart niets. Mistral AI verbetert je tekst.',
+    refresh: 'App vernieuwen',
     privTitle: 'Privacy: wat er met je tekst gebeurt',
     priv: [
       ['Wat er gebeurt', [
@@ -109,6 +112,7 @@
     hide: 'Verberg',
     lockErr: {
       wrong_code: 'Die code klopt niet. Probeer het opnieuw.',
+      too_many: 'Te vaak een verkeerde code. Wacht 15 minuten en probeer het dan opnieuw.',
       failed: 'Ontgrendelen lukte niet. Probeer het opnieuw.',
     },
     err: {
@@ -151,6 +155,7 @@
   $('shareLabel').textContent = T.share;
   $('note').textContent = T.note;
   $('privTitle').textContent = T.privTitle;
+  $('refreshLabel').textContent = T.refresh;
   $('privShow').textContent = T.show;
   $('privHide').textContent = T.hide;
   for (const [head, items] of T.priv) {
@@ -446,6 +451,11 @@
     window.scrollTo(0, 0);
   });
   $('copy').addEventListener('click', copy);
+  // Loads the newest version of the app. Home Screen apps have no reload button.
+  $('refresh').addEventListener('click', () => {
+    wipe(false);
+    location.reload();
+  });
   share.addEventListener('click', () => {
     if (output !== null) navigator.share({ text: output }).catch(() => {});
   });
