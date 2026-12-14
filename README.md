@@ -24,7 +24,7 @@ It works in English and Dutch, and it never translates: Dutch stays Dutch, Engli
 4. Click **Deploy** and open the address Vercel gives you.
 5. On your phone, open it in Safari and choose **Share → Add to Home Screen**.
 
-Optional setting: `MISTRAL_MODEL` (default `mistral-small-latest`).
+Optional setting: `MISTRAL_MODEL` (default `mistral-medium-latest`; `mistral-small-latest` is cheaper but makes more mistakes).
 
 Set a monthly spending limit in your Mistral account, so a leaked key can't cost much.
 
@@ -42,7 +42,7 @@ Then open http://localhost:3000.
 
 ```
 npm test                              # checks without calling Mistral
-MISTRAL_API_KEY=your-key node test/run.mjs mistral-small-latest   # runs the 20 sample messages
+MISTRAL_API_KEY=your-key node test/run.mjs mistral-medium-latest   # runs the 20 sample messages
 ```
 
 ## Files

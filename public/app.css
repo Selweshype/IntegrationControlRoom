@@ -10,6 +10,8 @@
   --chg-bg: #d6f1e1;
   --chg-line: #1d8a58;
   --bad: #b3261e;
+  --off: #cfd9d5;
+  --off-ink: #3d4d47;
   --shadow: 0 1px 2px rgba(19, 32, 28, .06), 0 6px 24px rgba(19, 32, 28, .06);
 }
 @media (prefers-color-scheme: dark) {
@@ -24,6 +26,8 @@
     --chg-bg: #134531;
     --chg-line: #57d39b;
     --bad: #ff8a80;
+    --off: #26352f;
+    --off-ink: #b9c8c2;
     --shadow: none;
   }
 }
@@ -80,7 +84,7 @@ textarea:focus { outline: none; }
   background: var(--acc); color: var(--acc-ink);
   font-size: 18px; font-weight: 700;
 }
-.go:disabled { opacity: .4; cursor: default; }
+.go:disabled { background: var(--off); color: var(--off-ink); cursor: default; }
 .go.busy { opacity: .85; }
 .go.busy::before {
   content: ""; width: 18px; height: 18px; border-radius: 50%;
@@ -91,19 +95,31 @@ textarea:focus { outline: none; }
 .go.small { width: auto; min-height: 48px; margin: 0; font-size: 17px; }
 
 .out { padding: 16px; }
-.meta { margin: 0 0 8px; color: var(--mut); font-size: 14px; font-weight: 600; }
+.meta { margin: 0 0 10px; color: var(--ink); font-size: 15px; font-weight: 700; }
+.meta::before { content: "\2713  "; color: var(--chg-line); }
+.meta.bad::before { content: none; }
 .meta.bad { color: var(--bad); }
 .fixed { font-size: 19px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fixed:empty { display: none; }
 mark {
   background: var(--chg-bg); color: inherit;
-  border-bottom: 2px solid var(--chg-line);
-  border-radius: 3px; padding: 0 1px;
+  border-radius: 4px; padding: 1px 2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.actions { margin-top: 14px; justify-content: flex-start; }
+mark.small {
+  background: none; border-radius: 0; padding: 0;
+  text-decoration: underline 2px var(--chg-line); text-underline-offset: 4px;
+}
+.actions {
+  position: sticky; bottom: 0; z-index: 1;
+  margin: 10px -16px -16px; padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  justify-content: flex-start;
+  background: var(--card); border-top: 1px solid var(--line);
+  border-radius: 0 0 20px 20px;
+}
 .out.stale .fixed { opacity: .5; }
 
-.note { margin: 18px 0 0; text-align: center; color: var(--mut); font-size: 14px; }
+.note { margin: 18px 0 0; text-align: center; color: var(--mut); font-size: 15px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

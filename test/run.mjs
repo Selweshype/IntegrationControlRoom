@@ -1,11 +1,11 @@
 // Runs the 20 test messages through the corrector, one at a time.
-// Usage: node test/run.mjs [model] [outfile]
+// Usage: node test/run.mjs [model] [outfile] [messages file, default test/messages.json]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { correctText } from '../lib/correct.js';
 
 const model = process.argv[2] || 'mistral-small-latest';
 const outFile = process.argv[3] || `test/out/${model}.json`;
-const msgs = JSON.parse(await readFile(new URL('./messages.json', import.meta.url)));
+const msgs = JSON.parse(await readFile(process.argv[4] || new URL('./messages.json', import.meta.url)));
 const out = { model, en: [], nl: [] };
 for (const lang of ['en', 'nl']) {
   for (const text of msgs[lang]) {

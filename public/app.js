@@ -17,7 +17,7 @@
     copy: 'Copy',
     copied: 'Copied',
     share: 'Share',
-    note: 'Nothing is saved. Wipe clears the screen.',
+    note: 'Nothing you type is stored. Wipe clears the screen.',
     fixed: (l) => `Corrected · ${l}`,
     same: (l) => `No mistakes found · ${l}`,
     langs: { en: 'English', nl: 'Dutch' },
@@ -42,7 +42,7 @@
     copy: 'Kopiëren',
     copied: 'Gekopieerd',
     share: 'Delen',
-    note: 'Er wordt niets bewaard. Wissen maakt het scherm leeg.',
+    note: 'Niets wat je typt wordt opgeslagen. Wissen maakt het scherm leeg.',
     fixed: (l) => `Verbeterd · ${l}`,
     same: (l) => `Geen fouten gevonden · ${l}`,
     langs: { en: 'Engels', nl: 'Nederlands' },
@@ -96,6 +96,7 @@
   function update() {
     const n = ta.value.length;
     paste.hidden = !canPaste || n > 0;
+    $('wipe').hidden = n === 0 && result.hidden;
     count.textContent = n > MAX - 500 ? `${n} / ${MAX}` : '';
     count.classList.toggle('over', n > MAX);
     go.disabled = busy || !ta.value.trim();
@@ -103,8 +104,9 @@
     grow();
   }
 
-  // Word-level comparison: marks the words in the new text that are new or changed.
-  function changed(a, b) {
+  // Compares the old and new text piece by piece (longest common subsequence).
+  // Returns, for every piece of the new text, the matching piece of the old text or -1.
+  function match(a, b) {
     const n = a.length;
     const m = b.length;
     const w = m + 1;
@@ -114,55 +116,64 @@
         dp[i * w + j] = a[i] === b[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
       }
     }
-    const flags = new Array(m).fill(true);
+    const res = new Array(m).fill(-1);
     let i = 0;
     let j = 0;
     while (i < n && j < m) {
       if (a[i] === b[j]) {
-        flags[j] = false;
+        res[j] = i;
         i++;
         j++;
       } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) i++;
       else j++;
     }
-    return flags;
+    return res;
   }
 
+  // Words, numbers and punctuation are compared separately, so only what changed is marked.
+  const TOKENS = /\s+|[\p{L}\p{N}\p{M}'’]+|[^\s\p{L}\p{N}\p{M}]/gu;
+  const isSpace = (t) => /^\s/.test(t);
+
+  // Real word changes get a green box. Small fixes (capitals, punctuation) get a light underline.
   function render(input, out) {
     fixed.textContent = '';
-    const parts = out.match(/\s+|\S+/g) || [];
-    const words = parts.filter((p) => !/^\s/.test(p));
-    const flags = words.length * (input.length + 1) > 2e6
-      ? new Array(words.length).fill(false)
-      : changed(input.match(/\S+/g) || [], words);
+    const parts = out.match(TOKENS) || [];
+    const words = parts.filter((p) => !isSpace(p));
+    const before = (input.match(TOKENS) || []).filter((p) => !isSpace(p));
+    const low = (x) => x.toLocaleLowerCase();
+    const hit = words.length * (before.length + 1) > 4e6
+      ? words.map((_, i) => i)
+      : match(before.map(low), words.map(low));
     let k = 0;
     let mark = null;
+    let kind = '';
     for (const p of parts) {
-      if (/^\s/.test(p)) {
-        if (mark && flags[k]) mark.append(p);
-        else {
-          mark = null;
-          fixed.append(p);
-        }
-      } else {
-        if (flags[k]) {
-          if (!mark) {
-            mark = document.createElement('mark');
-            fixed.append(mark);
-          }
-          mark.append(p);
-        } else {
-          mark = null;
-          fixed.append(p);
-        }
-        k++;
+      if (isSpace(p)) {
+        mark = null;
+        fixed.append(p);
+        continue;
       }
+      const j = hit[k++];
+      const now = j >= 0 && before[j] === p ? '' : j >= 0 || !/[\p{L}\p{N}]/u.test(p) ? 'small' : 'word';
+      if (!now) {
+        mark = null;
+        fixed.append(p);
+        continue;
+      }
+      if (!mark || kind !== now) {
+        mark = document.createElement('mark');
+        if (now === 'small') mark.className = 'small';
+        kind = now;
+        fixed.append(mark);
+      }
+      mark.append(p);
     }
   }
 
   function showError(code) {
     output = null;
     result.hidden = false;
+    update();
     result.classList.remove('stale');
     meta.textContent = T.err[code] || T.err.failed;
     meta.classList.add('bad');
@@ -180,9 +191,10 @@
     actions.hidden = false;
     result.classList.remove('stale');
     result.hidden = false;
+    update();
     ta.blur();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+    result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
   }
 
   async function run() {
