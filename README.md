@@ -64,6 +64,7 @@ MISTRAL_API_KEY=your-key node test/run.mjs mistral-medium-latest test/out/holdou
 ```
 
 `test/messages.json` holds the 20 messages used to tune the corrections.
+`test/spelling.json` holds 34 messages with badly misspelled words and the real words that should come out; the run reports how many were found.
 `test/holdout.json` holds 20 other messages that were never used for tuning, to check that the corrections work on new text too.
 Results are written to `test/out/` (not saved in git).
 
