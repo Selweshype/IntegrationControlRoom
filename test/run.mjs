@@ -20,3 +20,21 @@ const all = [...out.en, ...out.nl];
 const ms = all.map((x) => x.ms).sort((a, b) => a - b);
 const wrong = ['en', 'nl'].reduce((n, lang) => n + out[lang].filter((x) => x.language !== lang).length, 0);
 console.log(`${model}: median ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms, wrong language ${wrong}`);
+
+// Test files with an "expect" list (such as test/spelling.json) also check
+// that each expected word appears in the answer ("a|b" accepts either).
+if (msgs.expect) {
+  let found = 0;
+  let total = 0;
+  for (const lang of ['en', 'nl']) {
+    out[lang].forEach((r, i) => {
+      const words = new Set((r.output.toLowerCase().match(/[\p{L}\p{N}'’]+/gu) || []));
+      for (const want of msgs.expect[lang]?.[i] || []) {
+        total++;
+        if (want.split('|').some((w) => words.has(w))) found++;
+        else console.log(`  missing "${want}" in ${lang} ${i + 1}: ${r.output}`);
+      }
+    });
+  }
+  console.log(`expected words found ${found} / ${total}`);
+}

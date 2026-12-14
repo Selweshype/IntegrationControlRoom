@@ -71,7 +71,23 @@
     </div>
   </section>
 
-  <p id="note" class="note">Nothing you type is stored.</p>
+  <p id="note" class="note">This app saves nothing. Mistral AI corrects your text.</p>
+
+  <details id="privacy" class="card privacy">
+    <summary>
+      <span id="privTitle">Privacy: what happens to your text</span>
+      <span class="priv-toggle" aria-hidden="true">
+        <span id="privShow">Show</span><span id="privHide">Hide</span>
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </summary>
+    <div id="privBody"></div>
+  </details>
+
+  <button id="refresh" class="ghost refresh" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+    <span id="refreshLabel">Refresh app</span>
+  </button>
 </main>
 <script src="app.js"></script>
 </body>

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { handle, MAX_CHARS } from '../lib/correct.js';
-import { unlock } from '../lib/access.js';
+import { createHmac } from 'node:crypto';
+import { unlock, resetLimits } from '../lib/access.js';
 import { HEADERS } from '../lib/headers.js';
 
 process.env.MISTRAL_API_KEY = 'test-key';
@@ -83,7 +84,7 @@ test('the right code unlocks; capitals and extra spaces do not matter', async ()
   const [status, body, cookie] = await unlock('POST', SITE, { code: '  BLUE bike lamp  Rain ' });
   assert.equal(status, 200);
   assert.deepEqual(body, { ok: true });
-  assert.match(cookie, /^fmt_access=[\w-]+; Path=\/api; Max-Age=\d+; HttpOnly; SameSite=Strict; Secure$/);
+  assert.match(cookie, /^fmt_access=[0-9a-z]+\.[\w-]+; Path=\/api; Max-Age=\d+; HttpOnly; SameSite=Strict; Secure$/);
   assert.equal(cookie.toLowerCase().includes('blue'), false, 'the cookie never holds the code');
   const [, , local] = await unlock('POST', { host: 'localhost:3000', origin: 'http://localhost:3000' }, { code: 'blue bike lamp rain' });
   assert.doesNotMatch(local, /Secure/);
@@ -108,4 +109,52 @@ test('with no usable code on the server, nobody gets in', async () => {
   } finally {
     process.env.ACCESS_CODE = saved;
   }
+});
+
+// Makes a cookie the way the server does, with a chosen time.
+function cookieMadeAt(seconds, code = 'blue bike lamp rain') {
+  const t = seconds.toString(36);
+  const mac = createHmac('sha256', code).update('fix-my-text access v2|' + t).digest('base64url');
+  return { ...SITE, cookie: `fmt_access=${t}.${mac}` };
+}
+
+test('the server refuses old, future, forged and first-version cookies', async () => {
+  const calls = fakeMistral('{"language":"en","corrected":"Hi."}');
+  const nowS = Math.floor(Date.now() / 1000);
+  assert.equal((await handle('POST', cookieMadeAt(nowS - 3600), { text: 'hi' }))[0], 200);
+  for (const h of [
+    cookieMadeAt(nowS - 366 * 24 * 3600), // older than a year
+    cookieMadeAt(nowS + 3600), // made in the future
+    cookieMadeAt(nowS, 'another code here'), // made with another code
+    { ...SITE, cookie: 'fmt_access=' + createHmac('sha256', 'blue bike lamp rain').update('fix-my-text access v1').digest('base64url') },
+  ]) {
+    assert.deepEqual(await handle('POST', h, { text: 'hi' }), [401, { error: 'locked' }]);
+  }
+  assert.equal(calls.length, 1);
+});
+
+test('after 5 wrong codes from one address, that address must wait, even with the right code', async () => {
+  resetLimits();
+  const A = { ...SITE, 'x-real-ip': '203.0.113.1' };
+  const B = { ...SITE, 'x-real-ip': '203.0.113.2' };
+  const wrong = await Promise.all([1, 2, 3, 4, 5].map((i) => unlock('POST', A, { code: 'wrong guess ' + i })));
+  assert.ok(wrong.every((r) => r[0] === 401));
+  assert.deepEqual(await unlock('POST', A, { code: 'blue bike lamp rain' }), [429, { error: 'too_many' }]);
+  assert.equal((await unlock('POST', B, { code: 'blue bike lamp rain' }))[0], 200, 'other addresses still get in');
+  assert.equal((await handle('POST', H, { text: 'hi' }))[0] !== 401, true, 'unlocked phones keep working');
+  resetLimits();
+});
+
+test('after 20 wrong codes from many addresses, unlocking pauses for everyone', async () => {
+  resetLimits();
+  await Promise.all(Array.from({ length: 20 }, (_, i) => unlock('POST', { ...SITE, 'x-real-ip': '198.51.100.' + i }, { code: 'wrong guess ' + i })));
+  assert.deepEqual(await unlock('POST', { ...SITE, 'x-real-ip': '192.0.2.9' }, { code: 'blue bike lamp rain' }), [429, { error: 'too_many' }]);
+  resetLimits();
+  assert.equal((await unlock('POST', { ...SITE, 'x-real-ip': '192.0.2.9' }, { code: 'blue bike lamp rain' }))[0], 200);
+});
+
+test('Mistral is asked for at most 4096 tokens per answer', async () => {
+  const calls = fakeMistral('{"language":"en","corrected":"Hi."}');
+  await handle('POST', H, { text: 'hi' });
+  assert.equal(JSON.parse(calls[0].init.body).max_tokens, 4096);
 });

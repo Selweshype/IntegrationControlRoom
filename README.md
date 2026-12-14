@@ -7,14 +7,15 @@ It fixes spelling, grammar, missing words, wrong word choice and sentences that 
 It keeps your tone: a quick chat stays casual, a work email stays professional.
 It works in English and Dutch, and it never translates: Dutch stays Dutch, English stays English.
 
-## Nothing is stored
+## Privacy
 
-- No accounts, no history, no analytics.
+- The app saves nothing: no accounts, no history, no analytics.
 - One cookie keeps your phone unlocked (see **Access code**). It holds no text, and the page's scripts cannot read it.
 - The text lives only on the screen. **Wipe** clears it, and so does closing the page.
 - The page can only talk to its own server (a strict content security policy blocks everything else).
-- The server passes your text to Mistral and sends the answer back. It does not log or save the text.
-- On the Mistral side: use a paid plan (paid API data is not used for training) and ask Mistral support for Zero Data Retention.
+- The server passes your text to Mistral AI and sends the answer back. It does not log or save the text.
+- Mistral keeps API requests for 30 days to check for misuse, then deletes them. Ask Mistral support for Zero Data Retention to stop this, and turn off model training in your Mistral account's privacy settings.
+- The page says this in a short line, and the **Privacy** panel under it lists what not to paste (passwords, bank and ID numbers, health information, other people's private details, customer data).
 
 ## Access code
 
@@ -25,6 +26,15 @@ Only phones that know the access code can use the corrector, so nobody else can 
 - The first time you tap **Correct** on a phone, the page asks for the code. After that the phone stays unlocked (for up to a year).
 - To lock out every phone, change `ACCESS_CODE` and redeploy. Each phone then asks for the new code.
 - If `ACCESS_CODE` is missing or too short, nobody gets in.
+- Wrong codes are limited: 5 tries per 15 minutes from one address, and 20 from all addresses together. Past a limit, unlocking waits 15 minutes. Phones that are already unlocked keep working.
+- The server checks the cookie's age, so a copied cookie stops working after a year.
+
+## Security
+
+- Headers block other sites from loading the page in a frame, force HTTPS, and stop scripts from writing HTML into the page (Trusted Types).
+- Each answer from Mistral is capped at 4096 tokens, which keeps the cost of one call small.
+- The local server only listens on your own computer (set `HOST=0.0.0.0` to try it from a phone on your Wi-Fi).
+- **App vernieuwen / Refresh app** at the bottom reloads the newest version. Home Screen apps have no reload button.
 
 ## Put it online (Vercel, free plan)
 
@@ -64,6 +74,7 @@ MISTRAL_API_KEY=your-key node test/run.mjs mistral-medium-latest test/out/holdou
 ```
 
 `test/messages.json` holds the 20 messages used to tune the corrections.
+`test/spelling.json` holds 34 messages with badly misspelled words and the real words that should come out; the run reports how many were found.
 `test/holdout.json` holds 20 other messages that were never used for tuning, to check that the corrections work on new text too.
 Results are written to `test/out/` (not saved in git).
 

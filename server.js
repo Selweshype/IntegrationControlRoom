@@ -7,6 +7,7 @@ import { unlock } from './lib/access.js';
 import { HEADERS } from './lib/headers.js';
 
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '127.0.0.1'; // only this computer, unless HOST says otherwise
 const ROUTES = new Map([['/api/correct', handle], ['/api/unlock', unlock]]);
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -63,4 +64,4 @@ http
       res.end('Not found');
     }
   })
-  .listen(PORT, () => console.log(`Running on http://localhost:${PORT}`));
+  .listen(PORT, HOST, () => console.log(`Running on http://localhost:${PORT}`));
