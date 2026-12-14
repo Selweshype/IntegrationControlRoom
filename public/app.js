@@ -151,6 +151,8 @@
   $('shareLabel').textContent = T.share;
   $('note').textContent = T.note;
   $('privTitle').textContent = T.privTitle;
+  $('privShow').textContent = T.show;
+  $('privHide').textContent = T.hide;
   for (const [head, items] of T.priv) {
     const h = document.createElement('h2');
     h.textContent = head;

@@ -74,7 +74,13 @@
   <p id="note" class="note">This app saves nothing. Mistral AI corrects your text.</p>
 
   <details id="privacy" class="card privacy">
-    <summary id="privTitle">Privacy: what happens to your text</summary>
+    <summary>
+      <span id="privTitle">Privacy: what happens to your text</span>
+      <span class="priv-toggle" aria-hidden="true">
+        <span id="privShow">Show</span><span id="privHide">Hide</span>
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
+    </summary>
     <div id="privBody"></div>
   </details>
 </main>
