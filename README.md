@@ -7,14 +7,15 @@ It fixes spelling, grammar, missing words, wrong word choice and sentences that 
 It keeps your tone: a quick chat stays casual, a work email stays professional.
 It works in English and Dutch, and it never translates: Dutch stays Dutch, English stays English.
 
-## Nothing is stored
+## Privacy
 
-- No accounts, no history, no analytics.
+- The app saves nothing: no accounts, no history, no analytics.
 - One cookie keeps your phone unlocked (see **Access code**). It holds no text, and the page's scripts cannot read it.
 - The text lives only on the screen. **Wipe** clears it, and so does closing the page.
 - The page can only talk to its own server (a strict content security policy blocks everything else).
-- The server passes your text to Mistral and sends the answer back. It does not log or save the text.
-- On the Mistral side: use a paid plan (paid API data is not used for training) and ask Mistral support for Zero Data Retention.
+- The server passes your text to Mistral AI and sends the answer back. It does not log or save the text.
+- Mistral keeps API requests for 30 days to check for misuse, then deletes them. Ask Mistral support for Zero Data Retention to stop this, and turn off model training in your Mistral account's privacy settings.
+- The page says this in a short line, and the **Privacy** panel under it lists what not to paste (passwords, bank and ID numbers, health information, other people's private details, customer data).
 
 ## Access code
 

@@ -17,7 +17,29 @@
     copy: 'Copy',
     copied: 'Copied',
     share: 'Share',
-    note: 'Nothing you type is stored.',
+    note: 'This app saves nothing. Mistral AI corrects your text.',
+    privTitle: 'Privacy: what happens to your text',
+    priv: [
+      ['What happens', [
+        'This app saves nothing. Your text stays on this screen until you tap Wipe or close the page.',
+        'To correct it, your text is sent to Mistral AI, a French AI company.',
+        'Mistral keeps it for up to 30 days to check for misuse, then deletes it.',
+        'One cookie remembers your access code. It holds none of your text.',
+      ]],
+      ['Do not paste', [
+        'Passwords, PIN codes or access codes',
+        'Bank or card numbers',
+        'BSN, passport or ID numbers',
+        'Health information',
+        "Other people's private details, such as an address or phone number",
+        'Customer data or work information your employer keeps out of AI tools',
+      ]],
+      ['Good habits', [
+        'Write [name] instead of a real name.',
+        'Paste only the part you want fixed.',
+        'Tap Wipe when you are done.',
+      ]],
+    ],
     fixed: (l) => `Corrected · ${l}`,
     same: (l) => `No mistakes found · ${l}`,
     langs: { en: 'English', nl: 'Dutch' },
@@ -53,7 +75,29 @@
     copy: 'Kopiëren',
     copied: 'Gekopieerd',
     share: 'Delen',
-    note: 'Niets wat je typt wordt opgeslagen.',
+    note: 'Deze app bewaart niets. Mistral AI verbetert je tekst.',
+    privTitle: 'Privacy: wat er met je tekst gebeurt',
+    priv: [
+      ['Wat er gebeurt', [
+        'Deze app bewaart niets. Je tekst blijft op dit scherm tot je op Wissen tikt of de pagina sluit.',
+        'Om je tekst te verbeteren, gaat hij naar Mistral AI, een Frans AI-bedrijf.',
+        'Mistral bewaart hem maximaal 30 dagen om misbruik op te sporen en verwijdert hem daarna.',
+        'Eén cookie onthoudt je toegangscode. Daar staat niets van je tekst in.',
+      ]],
+      ['Plak hier niet', [
+        'Wachtwoorden, pincodes of toegangscodes',
+        'Bank- of pasnummers',
+        'BSN-, paspoort- of ID-nummers',
+        'Medische gegevens',
+        'Privégegevens van anderen, zoals een adres of telefoonnummer',
+        'Klantgegevens of werkinformatie die je werkgever niet in AI-tools wil',
+      ]],
+      ['Goede gewoontes', [
+        'Schrijf [naam] in plaats van een echte naam.',
+        'Plak alleen het stuk dat je wilt laten verbeteren.',
+        'Tik op Wissen als je klaar bent.',
+      ]],
+    ],
     fixed: (l) => `Verbeterd · ${l}`,
     same: (l) => `Geen fouten gevonden · ${l}`,
     langs: { en: 'Engels', nl: 'Nederlands' },
@@ -106,6 +150,18 @@
   $('copyLabel').textContent = T.copy;
   $('shareLabel').textContent = T.share;
   $('note').textContent = T.note;
+  $('privTitle').textContent = T.privTitle;
+  for (const [head, items] of T.priv) {
+    const h = document.createElement('h2');
+    h.textContent = head;
+    const ul = document.createElement('ul');
+    for (const item of items) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      ul.append(li);
+    }
+    $('privBody').append(h, ul);
+  }
   $('codeLabel').textContent = T.lockTitle;
   $('lockHint').textContent = T.lockHint;
   showCode.textContent = T.show;
