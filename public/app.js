@@ -19,6 +19,8 @@
     share: 'Share',
     note: 'Nothing you type is stored. Wipe clears the screen.',
     fixed: (l) => `Corrected · ${l}`,
+    words: (n) => `${n} ${n === 1 ? 'word' : 'words'} changed`,
+    first: 'Type or paste a message first',
     same: (l) => `No mistakes found · ${l}`,
     langs: { en: 'English', nl: 'Dutch' },
     err: {
@@ -44,6 +46,8 @@
     share: 'Delen',
     note: 'Niets wat je typt wordt opgeslagen. Wissen maakt het scherm leeg.',
     fixed: (l) => `Verbeterd · ${l}`,
+    words: (n) => `${n} ${n === 1 ? 'woord' : 'woorden'} aangepast`,
+    first: 'Plak of typ eerst je bericht',
     same: (l) => `Geen fouten gevonden · ${l}`,
     langs: { en: 'Engels', nl: 'Nederlands' },
     err: {
@@ -71,6 +75,8 @@
   document.title = T.title;
   $('title').textContent = T.title;
   $('wipeLabel').textContent = T.wipe;
+  $('wipe2Label').textContent = T.wipe;
+  $('wipe2').setAttribute('aria-label', T.wipeAria);
   $('wipe').setAttribute('aria-label', T.wipeAria);
   $('pasteLabel').textContent = T.paste;
   $('textLabel').textContent = T.text;
@@ -100,7 +106,7 @@
     count.textContent = n > MAX - 500 ? `${n} / ${MAX}` : '';
     count.classList.toggle('over', n > MAX);
     go.disabled = busy || !ta.value.trim();
-    if (!busy) goLabel.textContent = output !== null ? T.again : T.go;
+    if (!busy) goLabel.textContent = !ta.value.trim() ? T.first : output !== null ? T.again : T.go;
     grow();
   }
 
@@ -134,7 +140,8 @@
   const TOKENS = /\s+|[\p{L}\p{N}\p{M}'’]+|[^\s\p{L}\p{N}\p{M}]/gu;
   const isSpace = (t) => /^\s/.test(t);
 
-  // Real word changes get a green box. Small fixes (capitals, punctuation) get a light underline.
+  // Only real word changes are marked. Capital letters and punctuation are fixed quietly.
+  // Returns the number of changed words.
   function render(input, out) {
     fixed.textContent = '';
     const parts = out.match(TOKENS) || [];
@@ -145,29 +152,30 @@
       ? words.map((_, i) => i)
       : match(before.map(low), words.map(low));
     let k = 0;
+    let count = 0;
     let mark = null;
-    let kind = '';
+    let pending = '';
     for (const p of parts) {
-      if (isSpace(p)) {
+      const word = !isSpace(p) && hit[k++] < 0 && /[\p{L}\p{N}]/u.test(p);
+      if (word) {
+        if (!mark) {
+          mark = document.createElement('mark');
+          fixed.append(mark);
+        }
+        mark.append(pending + p);
+        pending = '';
+        count++;
+      } else if (isSpace(p) && mark) {
+        pending += p;
+      } else {
+        if (pending) fixed.append(pending);
+        pending = '';
         mark = null;
         fixed.append(p);
-        continue;
       }
-      const j = hit[k++];
-      const now = j >= 0 && before[j] === p ? '' : j >= 0 || !/[\p{L}\p{N}]/u.test(p) ? 'small' : 'word';
-      if (!now) {
-        mark = null;
-        fixed.append(p);
-        continue;
-      }
-      if (!mark || kind !== now) {
-        mark = document.createElement('mark');
-        if (now === 'small') mark.className = 'small';
-        kind = now;
-        fixed.append(mark);
-      }
-      mark.append(p);
     }
+    if (pending) fixed.append(pending);
+    return count;
   }
 
   function showError(code) {
@@ -185,9 +193,9 @@
     output = data.corrected;
     const name = T.langs[data.language] || (data.language || '').toUpperCase();
     const same = output.trim() === input.trim();
-    meta.textContent = (same ? T.same : T.fixed)(name).replace(/ · $/, '');
     meta.classList.remove('bad');
-    render(input, output);
+    const n = render(input, output);
+    meta.textContent = (same ? T.same(name) : T.fixed(name) + (n ? ' · ' + T.words(n) : '')).replace(/ · $/, '');
     actions.hidden = false;
     result.classList.remove('stale');
     result.hidden = false;
@@ -280,6 +288,10 @@
   });
   go.addEventListener('click', run);
   $('wipe').addEventListener('click', () => wipe(true));
+  $('wipe2').addEventListener('click', () => {
+    wipe(true);
+    window.scrollTo(0, 0);
+  });
   $('copy').addEventListener('click', copy);
   share.addEventListener('click', () => {
     if (output !== null) navigator.share({ text: output }).catch(() => {});
