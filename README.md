@@ -24,6 +24,8 @@ It works in English and Dutch, and it never translates: Dutch stays Dutch, Engli
 4. Click **Deploy** and open the address Vercel gives you.
 5. On your phone, open it in Safari and choose **Share → Add to Home Screen**.
 
+The server part runs in Paris (`regions` in `vercel.json`), close to Mistral, so the text stays in Europe.
+
 Optional setting: `MISTRAL_MODEL` (default `mistral-medium-latest`; `mistral-small-latest` is cheaper but makes more mistakes).
 
 Set a monthly spending limit in your Mistral account, so a leaked key can't cost much.
