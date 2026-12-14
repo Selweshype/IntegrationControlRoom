@@ -189,9 +189,13 @@
     render(input, output);
     meta.textContent = (same ? T.same(name) : T.fixed(name)).replace(/ · $/, '');
     actions.hidden = false;
-    result.classList.remove('stale');
     result.hidden = false;
     update();
+    // If the text was edited while waiting, this result is already out of date:
+    // show it faded and leave the typing alone.
+    const edited = ta.value !== input;
+    result.classList.toggle('stale', edited);
+    if (edited) return;
     ta.blur();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
@@ -289,9 +293,11 @@
     if (output !== null) navigator.share({ text: output }).catch(() => {});
   });
   paste.addEventListener('click', async () => {
+    const my = gen;
     try {
       const t = await navigator.clipboard.readText();
-      if (t) {
+      // Skip it if Wipe ran (or the page was left) while reading.
+      if (t && my === gen) {
         ta.value = t.slice(0, MAX);
         update();
       }

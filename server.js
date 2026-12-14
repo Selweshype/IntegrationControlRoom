@@ -24,16 +24,23 @@ http
     const path = req.url.split('?')[0];
 
     if (path === '/api/correct') {
+      // Decode as UTF-8 across chunks; stop keeping text past the limit.
       let raw = '';
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 50000) break;
+      let tooBig = false;
+      req.setEncoding('utf8');
+      try {
+        for await (const chunk of req) {
+          if (!tooBig) raw += chunk;
+          if (raw.length > 50000) tooBig = true;
+        }
+      } catch {
+        return; // the caller went away; nothing to answer
       }
       let body = null;
       try {
         body = JSON.parse(raw);
       } catch {}
-      const [status, data] = await handle(req.method, req.headers, body);
+      const [status, data] = tooBig ? [413, { error: 'too_long' }] : await handle(req.method, req.headers, body);
       res.writeHead(status, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify(data));
     }

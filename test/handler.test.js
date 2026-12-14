@@ -25,9 +25,10 @@ test('empty and too long text are refused', async () => {
   assert.equal((await handle('POST', H, { text: 'x'.repeat(MAX_CHARS + 1) }))[0], 413);
 });
 
-test('calls from another site are refused', async () => {
+test('calls from another site, or with no Origin, are refused', async () => {
   const [status] = await handle('POST', { host: 'fix.example', origin: 'https://evil.example' }, { text: 'hi' });
   assert.equal(status, 403);
+  assert.equal((await handle('POST', { host: 'fix.example' }, { text: 'hi' }))[0], 403);
 });
 
 test('returns the corrected text and language', async () => {

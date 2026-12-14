@@ -18,4 +18,5 @@ await mkdir(new URL('./out/', import.meta.url), { recursive: true });
 await writeFile(outFile, JSON.stringify(out, null, 2));
 const all = [...out.en, ...out.nl];
 const ms = all.map((x) => x.ms).sort((a, b) => a - b);
-console.log(`${model}: median ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms, wrong language ${all.filter((x, i) => x.language !== (i < 10 ? 'en' : 'nl')).length}`);
+const wrong = ['en', 'nl'].reduce((n, lang) => n + out[lang].filter((x) => x.language !== lang).length, 0);
+console.log(`${model}: median ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms, wrong language ${wrong}`);

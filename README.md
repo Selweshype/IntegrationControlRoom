@@ -24,7 +24,9 @@ It works in English and Dutch, and it never translates: Dutch stays Dutch, Engli
 4. Click **Deploy** and open the address Vercel gives you.
 5. On your phone, open it in Safari and choose **Share → Add to Home Screen**.
 
-The server part runs in Paris (`regions` in `vercel.json`), close to Mistral, so the text stays in Europe.
+The server part runs in Paris (`regions` in `vercel.json`), close to Mistral.
+The app uses Mistral's main address (`api.mistral.ai`), which does not promise where the model runs.
+Mistral offers a Europe-only address (`api.eu.mistral.ai`) at a slightly higher price.
 
 Optional setting: `MISTRAL_MODEL` (default `mistral-medium-latest`; `mistral-small-latest` is cheaper but makes more mistakes).
 

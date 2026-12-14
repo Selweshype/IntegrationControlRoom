@@ -67,6 +67,8 @@ textarea {
 }
 textarea::placeholder { color: var(--mut); }
 textarea:focus { outline: none; }
+/* The text box has no border, so its card shows where the typing goes. */
+.in:has(textarea:focus) { outline: 2px solid var(--chg-line); outline-offset: 0; }
 
 .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
 .chip {
