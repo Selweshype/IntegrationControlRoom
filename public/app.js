@@ -17,10 +17,8 @@
     copy: 'Copy',
     copied: 'Copied',
     share: 'Share',
-    note: 'Nothing you type is stored. Wipe clears the screen.',
+    note: 'Nothing you type is stored.',
     fixed: (l) => `Corrected · ${l}`,
-    words: (n) => `${n} ${n === 1 ? 'word' : 'words'} changed`,
-    first: 'Type or paste a message first',
     same: (l) => `No mistakes found · ${l}`,
     langs: { en: 'English', nl: 'Dutch' },
     err: {
@@ -44,10 +42,8 @@
     copy: 'Kopiëren',
     copied: 'Gekopieerd',
     share: 'Delen',
-    note: 'Niets wat je typt wordt opgeslagen. Wissen maakt het scherm leeg.',
+    note: 'Niets wat je typt wordt opgeslagen.',
     fixed: (l) => `Verbeterd · ${l}`,
-    words: (n) => `${n} ${n === 1 ? 'woord' : 'woorden'} aangepast`,
-    first: 'Plak of typ eerst je bericht',
     same: (l) => `Geen fouten gevonden · ${l}`,
     langs: { en: 'Engels', nl: 'Nederlands' },
     err: {
@@ -106,7 +102,7 @@
     count.textContent = n > MAX - 500 ? `${n} / ${MAX}` : '';
     count.classList.toggle('over', n > MAX);
     go.disabled = busy || !ta.value.trim();
-    if (!busy) goLabel.textContent = !ta.value.trim() ? T.first : output !== null ? T.again : T.go;
+    if (!busy) goLabel.textContent = output !== null && ta.value.trim() ? T.again : T.go;
     grow();
   }
 
@@ -141,7 +137,6 @@
   const isSpace = (t) => /^\s/.test(t);
 
   // Only real word changes are marked. Capital letters and punctuation are fixed quietly.
-  // Returns the number of changed words.
   function render(input, out) {
     fixed.textContent = '';
     const parts = out.match(TOKENS) || [];
@@ -152,7 +147,6 @@
       ? words.map((_, i) => i)
       : match(before.map(low), words.map(low));
     let k = 0;
-    let count = 0;
     let mark = null;
     let pending = '';
     for (const p of parts) {
@@ -164,7 +158,6 @@
         }
         mark.append(pending + p);
         pending = '';
-        count++;
       } else if (isSpace(p) && mark) {
         pending += p;
       } else {
@@ -175,7 +168,6 @@
       }
     }
     if (pending) fixed.append(pending);
-    return count;
   }
 
   function showError(code) {
@@ -194,8 +186,8 @@
     const name = T.langs[data.language] || (data.language || '').toUpperCase();
     const same = output.trim() === input.trim();
     meta.classList.remove('bad');
-    const n = render(input, output);
-    meta.textContent = (same ? T.same(name) : T.fixed(name) + (n ? ' · ' + T.words(n) : '')).replace(/ · $/, '');
+    render(input, output);
+    meta.textContent = (same ? T.same(name) : T.fixed(name)).replace(/ · $/, '');
     actions.hidden = false;
     result.classList.remove('stale');
     result.hidden = false;
