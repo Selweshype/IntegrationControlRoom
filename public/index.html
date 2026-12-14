@@ -40,6 +40,18 @@
     <span id="goLabel">Correct</span>
   </button>
 
+  <form id="lock" class="card lock" hidden>
+    <label for="code" id="codeLabel" class="lock-title">Enter your access code</label>
+    <p id="lockHint" class="lock-hint">You only need to do this once on this phone.</p>
+    <input class="sr" type="text" name="username" autocomplete="username" value="Fix my text" tabindex="-1" aria-hidden="true" readonly>
+    <div class="code-row">
+      <input id="code" type="password" name="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="go">
+      <button id="showCode" class="ghost" type="button" aria-pressed="false">Show</button>
+    </div>
+    <p id="codeErr" class="lock-err" aria-live="polite"></p>
+    <button id="unlock" class="go small" type="submit"><span id="unlockLabel">Unlock</span></button>
+  </form>
+
   <section id="result" class="card out" hidden aria-live="polite">
     <p id="meta" class="meta"></p>
     <div id="fixed" class="fixed"></div>

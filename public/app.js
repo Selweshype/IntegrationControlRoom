@@ -21,7 +21,18 @@
     fixed: (l) => `Corrected · ${l}`,
     same: (l) => `No mistakes found · ${l}`,
     langs: { en: 'English', nl: 'Dutch' },
+    lockTitle: 'Enter your access code',
+    lockHint: 'You only need to do this once on this phone.',
+    unlock: 'Unlock',
+    unlocking: 'Checking…',
+    show: 'Show',
+    hide: 'Hide',
+    lockErr: {
+      wrong_code: 'That code is not right. Try again.',
+      failed: 'Unlocking did not work. Try again.',
+    },
     err: {
+      setup: 'The access code is not set up on the server yet.',
       too_long: `Too long. The limit is ${MAX} characters.`,
       busy: 'It is busy right now. Try again in a moment.',
       failed: 'Correcting did not work. Try again.',
@@ -46,7 +57,18 @@
     fixed: (l) => `Verbeterd · ${l}`,
     same: (l) => `Geen fouten gevonden · ${l}`,
     langs: { en: 'Engels', nl: 'Nederlands' },
+    lockTitle: 'Vul je toegangscode in',
+    lockHint: 'Dit hoef je maar één keer te doen op deze telefoon.',
+    unlock: 'Ontgrendelen',
+    unlocking: 'Controleren…',
+    show: 'Toon',
+    hide: 'Verberg',
+    lockErr: {
+      wrong_code: 'Die code klopt niet. Probeer het opnieuw.',
+      failed: 'Ontgrendelen lukte niet. Probeer het opnieuw.',
+    },
     err: {
+      setup: 'De toegangscode is nog niet ingesteld op de server.',
       too_long: `Te lang. Het maximum is ${MAX} tekens.`,
       busy: 'Het is even druk. Probeer het zo opnieuw.',
       failed: 'Verbeteren lukte niet. Probeer het opnieuw.',
@@ -65,6 +87,11 @@
   const paste = $('paste');
   const share = $('share');
   const count = $('count');
+  const lock = $('lock');
+  const codeIn = $('code');
+  const codeErr = $('codeErr');
+  const showCode = $('showCode');
+  const unlockLabel = $('unlockLabel');
 
   // Interface text in the phone's language.
   document.documentElement.lang = T.lang;
@@ -79,6 +106,10 @@
   $('copyLabel').textContent = T.copy;
   $('shareLabel').textContent = T.share;
   $('note').textContent = T.note;
+  $('codeLabel').textContent = T.lockTitle;
+  $('lockHint').textContent = T.lockHint;
+  showCode.textContent = T.show;
+  unlockLabel.textContent = T.unlock;
   ta.placeholder = T.ph;
   goLabel.textContent = T.go;
 
@@ -172,6 +203,7 @@
 
   function showError(code) {
     output = null;
+    lock.hidden = true;
     result.hidden = false;
     update();
     result.classList.remove('stale');
@@ -183,6 +215,7 @@
 
   function show(input, data) {
     output = data.corrected;
+    lock.hidden = true;
     const name = T.langs[data.language] || (data.language || '').toUpperCase();
     const same = output.trim() === input.trim();
     meta.classList.remove('bad');
@@ -216,10 +249,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
         cache: 'no-store',
-        credentials: 'omit',
+        credentials: 'same-origin',
       });
       const data = await r.json().catch(() => ({}));
       if (my !== gen) return;
+      if (r.status === 401 && data.error === 'locked') return askCode();
       if (!r.ok || typeof data.corrected !== 'string') throw new Error(data.error || 'failed');
       show(text, data);
     } catch (e) {
@@ -234,6 +268,61 @@
     }
   }
 
+  // Empties the code box and hides what was typed in it again.
+  function clearCode() {
+    codeIn.value = '';
+    codeIn.type = 'password';
+    showCode.textContent = T.show;
+    showCode.setAttribute('aria-pressed', 'false');
+    codeErr.textContent = '';
+  }
+
+  // First use on this phone: ask for the access code, then carry on correcting.
+  function askCode() {
+    result.hidden = true;
+    lock.hidden = false;
+    codeErr.textContent = '';
+    update();
+    codeIn.focus();
+    lock.scrollIntoView({ block: 'nearest' });
+  }
+
+  let unlocking = false;
+  async function unlock(e) {
+    e.preventDefault();
+    if (unlocking || !codeIn.value.trim()) return codeIn.focus();
+    const my = gen;
+    unlocking = true;
+    unlockLabel.textContent = T.unlocking;
+    codeErr.textContent = '';
+    let data = {};
+    let ok = false;
+    try {
+      const r = await fetch('/api/unlock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeIn.value }),
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      data = await r.json().catch(() => ({}));
+      ok = r.ok;
+    } catch {
+      data = { error: navigator.onLine === false ? 'offline' : 'failed' };
+    }
+    unlocking = false;
+    unlockLabel.textContent = T.unlock;
+    if (my !== gen) return; // Wipe ran meanwhile
+    if (ok) {
+      clearCode();
+      lock.hidden = true;
+      return run();
+    }
+    if (data.error === 'setup') return showError('setup');
+    codeErr.textContent = T.lockErr[data.error] || T.err[data.error] || T.lockErr.failed;
+    codeIn.select();
+  }
+
   function wipe(focus) {
     gen++;
     busy = false;
@@ -242,6 +331,8 @@
     fixed.textContent = '';
     meta.textContent = '';
     result.hidden = true;
+    lock.hidden = true;
+    clearCode();
     go.classList.remove('busy');
     update();
     if (focus) ta.focus();
@@ -283,6 +374,14 @@
     }
   });
   go.addEventListener('click', run);
+  lock.addEventListener('submit', unlock);
+  showCode.addEventListener('click', () => {
+    const shown = codeIn.type === 'password';
+    codeIn.type = shown ? 'text' : 'password';
+    showCode.textContent = shown ? T.hide : T.show;
+    showCode.setAttribute('aria-pressed', String(shown));
+    codeIn.focus();
+  });
   $('wipe').addEventListener('click', () => wipe(true));
   $('wipe2').addEventListener('click', () => {
     wipe(true);

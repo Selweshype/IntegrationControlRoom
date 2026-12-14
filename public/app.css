@@ -119,6 +119,22 @@ mark {
 }
 .out.stale .fixed { opacity: .5; }
 
+/* Access code card: shown once per phone, the first time Correct is used. */
+.lock { padding: 16px; display: grid; gap: 10px; }
+.lock-title { font-size: 17px; font-weight: 700; }
+.lock-hint { margin: -6px 0 0; color: var(--mut); font-size: 15px; }
+.code-row { display: flex; gap: 8px; }
+.code-row input {
+  flex: 1 1 auto; min-width: 0; min-height: 52px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 19px;
+}
+.code-row input:focus-visible { outline: 3px solid var(--chg-line); outline-offset: 2px; }
+.code-row .ghost { flex: none; min-height: 52px; }
+.lock-err { margin: 0; color: var(--bad); font-size: 15px; font-weight: 600; }
+.lock-err:empty { display: none; }
+.lock .go.small { width: 100%; }
+
 .note { margin: 18px 0 0; text-align: center; color: var(--ink); font-size: 15px; font-weight: 600; }
 .note::before { content: "\1F512\FE0E  "; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

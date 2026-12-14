@@ -1,11 +1,13 @@
 // Local server for trying the tool: node server.js, then open http://localhost:3000
-// Needs MISTRAL_API_KEY in the environment.
+// Needs MISTRAL_API_KEY and ACCESS_CODE in the environment.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { handle } from './lib/correct.js';
+import { unlock } from './lib/access.js';
 import { HEADERS } from './lib/headers.js';
 
 const PORT = Number(process.env.PORT) || 3000;
+const ROUTES = new Map([['/api/correct', handle], ['/api/unlock', unlock]]);
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
@@ -23,7 +25,8 @@ http
     for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v);
     const path = req.url.split('?')[0];
 
-    if (path === '/api/correct') {
+    const api = ROUTES.get(path);
+    if (api) {
       // Decode as UTF-8 across chunks; stop keeping text past the limit.
       let raw = '';
       let tooBig = false;
@@ -40,7 +43,8 @@ http
       try {
         body = JSON.parse(raw);
       } catch {}
-      const [status, data] = tooBig ? [413, { error: 'too_long' }] : await handle(req.method, req.headers, body);
+      const [status, data, cookie] = tooBig ? [413, { error: 'too_long' }] : await api(req.method, req.headers, body);
+      if (cookie) res.setHeader('Set-Cookie', cookie);
       res.writeHead(status, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify(data));
     }
