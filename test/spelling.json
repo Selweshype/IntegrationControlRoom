@@ -1,0 +1,177 @@
+{
+  "en": [
+    "i bought some flowres for my mum on the way hoem",
+    "can we resceduel the meeting to tomorow afternoon",
+    "thanks for your pashence, i relly apreciate it",
+    "the invoyce is atached, let me know if you have any qestions",
+    "im not shure if the custemer recieved the emial",
+    "we need to discus the bugdet before fryday",
+    "i will definatly be there, its a grate oppertunity",
+    "the nollege base needs an apdate",
+    "can you sent me the lisence key, the old one is exspired",
+    "sory for the dely, the trafic was terible this morning",
+    "test this should be flowersba",
+    "test with the word meetnig",
+    "here is the tablee",
+    "what a nice bikeba",
+    "this is my new phoneaa",
+    "check the shedual",
+    "it is a nice dayb"
+  ],
+  "nl": [
+    "ik heb bloemeba gekocht voor mama",
+    "kan je de vergadring verplaatsen naar morgun",
+    "ik ben er om half aacht want de trijn heeft vertraging",
+    "de offerde is verstuurt naar de klant",
+    "zullen we volgende weel samen luntchen",
+    "ik heb de fakctuur nog niet onvangen",
+    "het projekt loopt vertraaging op door de levrancier",
+    "mijn dochter is jarig, ze wort ses",
+    "kun je me de handleiding stuuren, ik kan hem nergends vinden",
+    "sorry voor de late reaktie, ik was op vakanze",
+    "Test hier moet bloemeba zijn",
+    "test hier moet bloemeba zijn",
+    "hier moet de tafelba staan",
+    "wat een mooie fietsba",
+    "dit is mijn nieuwe telefoonaa",
+    "test met het woord vergadeirng",
+    "het is een mooie dagb"
+  ],
+  "expect": {
+    "en": [
+      [
+        "flowers",
+        "home"
+      ],
+      [
+        "reschedule",
+        "tomorrow"
+      ],
+      [
+        "patience",
+        "really",
+        "appreciate"
+      ],
+      [
+        "invoice",
+        "attached",
+        "questions"
+      ],
+      [
+        "sure",
+        "customer",
+        "received",
+        "email"
+      ],
+      [
+        "discuss",
+        "budget",
+        "friday"
+      ],
+      [
+        "definitely",
+        "great",
+        "opportunity"
+      ],
+      [
+        "knowledge",
+        "update"
+      ],
+      [
+        "send",
+        "license|licence",
+        "expired"
+      ],
+      [
+        "sorry",
+        "delay",
+        "traffic",
+        "terrible"
+      ],
+      [
+        "flowers"
+      ],
+      [
+        "meeting"
+      ],
+      [
+        "table"
+      ],
+      [
+        "bike"
+      ],
+      [
+        "phone"
+      ],
+      [
+        "schedule"
+      ],
+      [
+        "day"
+      ]
+    ],
+    "nl": [
+      [
+        "bloemen"
+      ],
+      [
+        "vergadering",
+        "morgen"
+      ],
+      [
+        "acht",
+        "trein"
+      ],
+      [
+        "offerte",
+        "verstuurd"
+      ],
+      [
+        "week",
+        "lunchen"
+      ],
+      [
+        "factuur",
+        "ontvangen"
+      ],
+      [
+        "project",
+        "vertraging",
+        "leverancier"
+      ],
+      [
+        "wordt",
+        "zes"
+      ],
+      [
+        "sturen",
+        "nergens"
+      ],
+      [
+        "reactie",
+        "vakantie"
+      ],
+      [
+        "bloemen|bloemenbak"
+      ],
+      [
+        "bloemen|bloemenbak"
+      ],
+      [
+        "tafel"
+      ],
+      [
+        "fiets"
+      ],
+      [
+        "telefoon"
+      ],
+      [
+        "vergadering"
+      ],
+      [
+        "dag"
+      ]
+    ]
+  }
+}
