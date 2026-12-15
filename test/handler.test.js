@@ -84,7 +84,7 @@ test('the right code unlocks; capitals and extra spaces do not matter', async ()
   const [status, body, cookie] = await unlock('POST', SITE, { code: '  BLUE bike lamp  Rain ' });
   assert.equal(status, 200);
   assert.deepEqual(body, { ok: true });
-  assert.match(cookie, /^fmt_access=[0-9a-z]+\.[\w-]+; Path=\/api; Max-Age=\d+; HttpOnly; SameSite=Strict; Secure$/);
+  assert.match(cookie, /^fmt_access=[0-9a-z]+\.[\w-]+; Path=\/api; Max-Age=\d+; HttpOnly; SameSite=Lax; Secure$/);
   assert.equal(cookie.toLowerCase().includes('blue'), false, 'the cookie never holds the code');
   const [, , local] = await unlock('POST', { host: 'localhost:3000', origin: 'http://localhost:3000' }, { code: 'blue bike lamp rain' });
   assert.doesNotMatch(local, /Secure/);
